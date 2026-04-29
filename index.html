@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blogs de TI — Curadoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #5effc8;
+    --accent2: #ff5e8a;
+    --accent3: #5eaaff;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --tag-bg: #1e1e2e;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(94,255,200,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,255,200,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(94,170,255,0.07) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none; z-index: 0;
+  }
+  .orb2 {
+    position: fixed; bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(94,255,200,0.06) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none; z-index: 0;
+  }
+  header {
+    position: relative; z-index: 10;
+    padding: 80px 40px 50px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .header-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-eyebrow::before { content: ''; display: block; width: 30px; height: 1px; background: var(--accent); }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 800; line-height: 1.0;
+    letter-spacing: -2px; color: var(--text); margin-bottom: 20px;
+  }
+  h1 span { color: transparent; -webkit-text-stroke: 1px rgba(94,255,200,0.6); }
+  .header-desc { font-size: 15px; color: var(--muted); max-width: 520px; line-height: 1.7; }
+  .search-wrap {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto 28px; padding: 0 40px;
+  }
+  .search-input {
+    width: 100%; max-width: 420px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 11px 18px 11px 44px;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+  .search-icon {
+    position: absolute; left: 56px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; font-size: 18px;
+  }
+  .filter-bar {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto 36px; padding: 0 40px;
+    display: flex; gap: 7px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--tag-bg); border: 1px solid var(--border);
+    color: var(--muted); padding: 6px 15px; border-radius: 100px;
+    font-family: 'Syne', sans-serif; font-size: 11px;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); color: var(--bg); border-color: var(--accent);
+  }
+  .count-bar {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 40px 14px;
+    font-size: 12px; color: var(--muted);
+    font-family: 'Syne', sans-serif; letter-spacing: 1px;
+  }
+  .section-label {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 10px auto 0; padding: 0 40px 14px;
+    font-family: 'Syne', sans-serif; font-size: 10px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .grid {
+    position: relative; z-index: 10;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 40px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .grid + .section-label { margin-top: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(94,255,200,0.25); transform: translateY(-3px); box-shadow: 0 16px 50px rgba(0,0,0,0.4), 0 0 24px rgba(94,255,200,0.05); }
+  .card:hover::before { opacity: 1; }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .card-icon {
+    width: 32px; height: 32px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+    background: var(--tag-bg); border: 1px solid var(--border);
+  }
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.6; flex: 1; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    background: var(--tag-bg); border: 1px solid var(--border);
+    color: var(--muted); padding: 3px 8px; border-radius: 4px;
+    font-size: 10px; font-family: 'Syne', sans-serif; letter-spacing: 0.5px;
+  }
+  .card-link {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--accent); font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-decoration: none; text-transform: uppercase;
+    transition: gap 0.2s; white-space: nowrap;
+  }
+  .card-link:hover { gap: 8px; }
+  .card-link svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .tag-frontend { border-color: rgba(94,170,255,0.3); color: var(--accent3); }
+  .tag-noticias { border-color: rgba(255,200,94,0.3); color: #ffc85e; }
+  .tag-podcast  { border-color: rgba(200,94,255,0.3); color: #c85eff; }
+  .tag-carreira { border-color: rgba(94,255,200,0.3); color: var(--accent); }
+  .tag-android  { border-color: rgba(94,255,100,0.3); color: #5eff64; }
+  .tag-apple    { border-color: rgba(255,200,200,0.3); color: #ffaaaa; }
+  .tag-cloud    { border-color: rgba(94,200,255,0.3); color: #5ec8ff; }
+  .tag-segur    { border-color: rgba(255,94,138,0.3); color: var(--accent2); }
+  .tag-pt       { border-color: rgba(255,200,94,0.2); color: #ffc85e; }
+  .tag-en       { border-color: rgba(94,170,255,0.2); color: var(--accent3); }
+  footer {
+    position: relative; z-index: 10;
+    border-top: 1px solid var(--border);
+    padding: 26px 40px; max-width: 1200px; margin: 20px auto 0;
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted); font-size: 12px;
+  }
+  footer em { color: var(--accent); font-style: normal; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card.hidden { display: none !important; }
+  @media (max-width: 640px) {
+    header, .filter-bar, .search-wrap, .grid, .count-bar, .section-label, footer { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 36px; letter-spacing: -1px; }
+    header { padding-top: 48px; }
+    .grid { grid-template-columns: 1fr; }
+    .search-icon { left: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb2"></div>
+<header>
+  <div class="header-eyebrow">Curadoria</div>
+  <h1>Blogs de <span>TI</span></h1>
+  <p class="header-desc">Seleção de blogs, portais e podcasts essenciais para desenvolvedores, gestores e entusiastas de tecnologia — fontes nacionais e internacionais.</p>
+</header>
+
+<div class="search-wrap">
+  <span class="search-icon">⌕</span>
+  <input class="search-input" type="text" id="search" placeholder="Buscar por nome ou assunto..." oninput="filterCards()">
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+  <button class="filter-btn" onclick="setFilter('frontend',this)">Front-end</button>
+  <button class="filter-btn" onclick="setFilter('noticias',this)">Notícias</button>
+  <button class="filter-btn" onclick="setFilter('podcast',this)">Podcast</button>
+  <button class="filter-btn" onclick="setFilter('carreira',this)">Carreira</button>
+  <button class="filter-btn" onclick="setFilter('android',this)">Android</button>
+  <button class="filter-btn" onclick="setFilter('apple',this)">Apple</button>
+  <button class="filter-btn" onclick="setFilter('cloud',this)">Cloud / Infra</button>
+  <button class="filter-btn" onclick="setFilter('segur',this)">Segurança</button>
+  <button class="filter-btn" onclick="setFilter('pt',this)">🇧🇷 PT</button>
+  <button class="filter-btn" onclick="setFilter('en',this)">🇺🇸 EN</button>
+</div>
+
+<div class="count-bar" id="count"></div>
+
+<!-- ── SEÇÃO BR ── -->
+<div class="section-label">Comunidade Brasileira</div>
+<div class="grid">
+
+  <div class="card" data-tags="frontend en carreira">
+    <div class="card-header"><div class="card-title">David Walsh</div><div class="card-icon">⚡</div></div>
+    <p class="card-desc">Blog de David Walsh, engenheiro de software. Foco em HTML5, CSS, JavaScript e frameworks como jQuery, MooTools e Dojo Toolkit.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">Front-end</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://davidwalsh.name/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt carreira">
+    <div class="card-header"><div class="card-title">Leonardo Reis</div><div class="card-icon">💼</div></div>
+    <p class="card-desc">Engenheiro de software e fundador da Cedro. Artigos no LinkedIn Pulse sobre inovação, negócios digitais e mercado financeiro.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Negócios</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://www.linkedin.com/in/leoreis/detail/recent-activity/posts/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="android pt carreira">
+    <div class="card-header"><div class="card-title">Thiengo</div><div class="card-icon">🤖</div></div>
+    <p class="card-desc">Blog de Vinícius Thiengo com foco em desenvolvimento Android e empreendedorismo para desenvolvedores brasileiros.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-android">Android</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://www.thiengo.com.br/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend en">
+    <div class="card-header"><div class="card-title">Scotch.io</div><div class="card-icon">🥃</div></div>
+    <p class="card-desc">Especializado em tecnologias front-end com foco no ensino de linguagens de programação e desenvolvimento de interfaces modernas.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">Front-end</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.digitalocean.com/community" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en pt">
+    <div class="card-header"><div class="card-title">InfoQ</div><div class="card-icon">📰</div></div>
+    <p class="card-desc">Focado em desenvolvimento de software — notícias, eventos e artigos sobre o setor de TI. Possui versão completa em português do Brasil.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Dev</span><span class="tag tag-pt">PT/EN</span></div>
+      <a class="card-link" href="https://www.infoq.com/br/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend carreira pt">
+    <div class="card-header"><div class="card-title">Alura</div><div class="card-icon">🎓</div></div>
+    <p class="card-desc">Blog de programação, front-end e apps. Nasceu da Caelum, escola de tecnologia e inovação referência no Brasil.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Carreira</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://www.alura.com.br/artigos" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt">
+    <div class="card-header"><div class="card-title">inova.jor</div><div class="card-icon">🗞️</div></div>
+    <p class="card-desc">Site jornalístico de Renato Cruz com nova perspectiva sobre a inovação no Brasil, olhar crítico e editorial independente.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Inovação</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://renatocruz.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend carreira en pt">
+    <div class="card-header"><div class="card-title">Dev.to</div><div class="card-icon">👩‍💻</div></div>
+    <p class="card-desc">Plataforma colaborativa para troca de experiência entre devs. Qualquer desenvolvedor pode publicar — comunidade global enorme.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Comunidade</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://dev.to/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="podcast pt">
+    <div class="card-header"><div class="card-title">Hipsters.tech</div><div class="card-icon">🎙️</div></div>
+    <p class="card-desc">Podcast da Caelum e Alura com discussões sobre programação, design, UX, gadgets, startups e as últimas modas em tecnologia.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-podcast">Podcast</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://www.hipsters.tech/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Medium</div><div class="card-icon">✍️</div></div>
+    <p class="card-desc">Plataforma fundada pelo co-fundador do Twitter, Evan Williams. Reúne artigos de qualidade sobre tecnologia e inúmeros outros temas.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Plataforma</span><span class="tag tag-en">EN/PT</span></div>
+      <a class="card-link" href="https://medium.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt">
+    <div class="card-header"><div class="card-title">Cedro Technologies</div><div class="card-icon">🌿</div></div>
+    <p class="card-desc">Blog com foco em inovação, mercado financeiro, serviços cognitivos e negócios digitais. Mantido pela Cedro Technologies.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Fintech</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://www.cedrotech.com/blog" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="podcast pt noticias">
+    <div class="card-header"><div class="card-title">Porta 101</div><div class="card-icon">🎧</div></div>
+    <p class="card-desc">Podcast quinzenal da equipe Canaltech sobre inovação e internet, com os assuntos mais relevantes e polêmicos do mundo tech.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-podcast">Podcast</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://canaltech.com.br/podcast/porta-101/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt android">
+    <div class="card-header"><div class="card-title">Google Discovery</div><div class="card-icon">🔍</div></div>
+    <p class="card-desc">Principal blog do Brasil sobre Google, Android, Chrome e novidades do ecossistema de produtos do buscador.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-android">Google</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://googlediscovery.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt">
+    <div class="card-header"><div class="card-title">Gizmodo Brasil</div><div class="card-icon">📱</div></div>
+    <p class="card-desc">Referência em tecnologia no Brasil com mais de 2 milhões de leitores mensais. Cobre eventos internacionais e gadgets em tempo real.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Gadgets</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://gizmodo.uol.com.br/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias pt">
+    <div class="card-header"><div class="card-title">Tecnoblog</div><div class="card-icon">🇧🇷</div></div>
+    <p class="card-desc">Um dos maiores blogs de tecnologia em português do Brasil, cobrindo lançamentos, análises, tutoriais e notícias do setor de TI.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Notícias</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="https://tecnoblog.net/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend en pt carreira">
+    <div class="card-header"><div class="card-title">Tableless</div><div class="card-icon">📐</div></div>
+    <p class="card-desc">Blog brasileiro de desenvolvimento web com tutoriais em vídeo sobre HTML, CSS, JavaScript e jQuery. Referência para devs front-end nacionais.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">Front-end</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="http://tableless.com.br/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend pt carreira">
+    <div class="card-header"><div class="card-title">Pinceladas da Web</div><div class="card-icon">🎨</div></div>
+    <p class="card-desc">Blog técnico com foco em acessibilidade, CSS, JavaScript, jQuery e XHTML. Textos de qualidade para aprender programação web.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">CSS/JS</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="http://www.pinceladasdaweb.com.br/blog/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend pt carreira">
+    <div class="card-header"><div class="card-title">O Desenvolvedor</div><div class="card-icon">💡</div></div>
+    <p class="card-desc">Blog de desenvolvimento web com experiências, debates e tendências em JavaScript, jQuery e prototype. Para quem aprende na prática.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">Dev Web</span><span class="tag tag-pt">PT</span></div>
+      <a class="card-link" href="http://odesenvolvedor.andafter.org/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── SEÇÃO INTERNACIONAL ── -->
+<div class="section-label">Grandes Portais Internacionais</div>
+<div class="grid">
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Gizmodo</div><div class="card-icon">🛸</div></div>
+    <p class="card-desc">Originalmente da Gawker Media Network. Cobre design, tecnologia, ciência e ficção científica. Um dos blogs mais influentes do mundo. #1 no ranking Detailed.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Gadgets</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://gizmodo.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="apple en noticias">
+    <div class="card-header"><div class="card-title">9to5Mac</div><div class="card-icon">🍎</div></div>
+    <p class="card-desc">Principal site da comunidade Apple News, fundado por Seth Weintraub. Referência em notícias de grande impacto sobre produtos e serviços Apple. #2 no ranking.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-apple">Apple</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://9to5mac.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="apple en noticias">
+    <div class="card-header"><div class="card-title">MacRumors</div><div class="card-icon">💻</div></div>
+    <p class="card-desc">Fundado por Arnold Kim, atrai consumidores e profissionais interessados nas últimas tecnologias e produtos Apple. #3 global no ranking Detailed.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-apple">Apple</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.macrumors.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Engadget</div><div class="card-icon">📡</div></div>
+    <p class="card-desc">Portal original de notícias e análises de tecnologia. Reviews, reportagens e vídeos sobre os produtos e ideias que moldam o nosso mundo. #4 global.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Consumer Tech</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.engadget.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">CNET</div><div class="card-icon">📺</div></div>
+    <p class="card-desc">Acompanha avanços tecnológicos para o consumidor desde 1994. Notícias, reviews, comparativos e guias de compra sobre as últimas novidades em tech.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Consumer Tech</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.cnet.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Digital Trends</div><div class="card-icon">📈</div></div>
+    <p class="card-desc">Site de notícias, estilo de vida e informações sobre tecnologia. Análises, tutoriais, vídeos e podcasts sobre eletrônicos de consumo.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Trends</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.digitaltrends.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">VentureBeat</div><div class="card-icon">🚀</div></div>
+    <p class="card-desc">Principal fonte de notícias sobre inovação tecnológica, com foco em IA, startups e transformação digital. Referência para líderes e investidores.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">IA / Startups</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://venturebeat.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">The Verge</div><div class="card-icon">◈</div></div>
+    <p class="card-desc">Portal multimídia que analisa como a tecnologia transforma a vida cotidiana. Conteúdo acessível com reviews, reportagens e cultura tech.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Cultura Tech</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.theverge.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Mashable</div><div class="card-icon">🌐</div></div>
+    <p class="card-desc">Empresa global de mídia e entretenimento. Referência em tecnologia, redes sociais, cultura digital e entretenimento para o grande público.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Mídia</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://mashable.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="apple en noticias">
+    <div class="card-header"><div class="card-title">AppleInsider</div><div class="card-icon">🔮</div></div>
+    <p class="card-desc">Mais de 20 anos como site de notícias e rumores sobre produtos Apple. Inclui fórum ativo para discussão de novidades da comunidade.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-apple">Apple</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://appleinsider.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">SiliconAngle</div><div class="card-icon">🔺</div></div>
+    <p class="card-desc">Plataforma de mídia digital com pesquisas aprofundadas, alcance editorial e cobertura ao vivo de eventos e tendências do setor de tecnologia.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Análise</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://siliconangle.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en android">
+    <div class="card-header"><div class="card-title">BGR</div><div class="card-icon">📲</div></div>
+    <p class="card-desc">Portal de notícias e análises sobre dispositivos móveis e eletrônicos de consumo. Líder em cobertura para early adopters de tecnologia.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Mobile</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://bgr.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">TechCrunch</div><div class="card-icon">📣</div></div>
+    <p class="card-desc">Um dos líderes globais em cobertura de tecnologia, startups e venture capital. Fundado por Michael Arrington, referência para o ecossistema de inovação.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Startups</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://techcrunch.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">ZDNet</div><div class="card-icon">🖥️</div></div>
+    <p class="card-desc">Fundado há quase 30 anos. Notícias, análises e pesquisas sobre as últimas tendências de TI para profissionais e empresas do setor.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Enterprise</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://www.zdnet.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="android en noticias">
+    <div class="card-header"><div class="card-title">Android Authority</div><div class="card-icon">🤖</div></div>
+    <p class="card-desc">Com mais de 7 milhões de seguidores nas redes sociais, é a maior publicação dedicada ao Android — o sistema mais utilizado no mundo.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-android">Android</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.androidauthority.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="android en noticias">
+    <div class="card-header"><div class="card-title">Android Central</div><div class="card-icon">📗</div></div>
+    <p class="card-desc">Liderada por especialistas e apoiada por entusiastas, guia você pelo competitivo mundo do Android com análises e notícias diárias.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-android">Android</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.androidcentral.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Wired</div><div class="card-icon">⚡</div></div>
+    <p class="card-desc">Como as tecnologias emergentes afetam cultura, economia e política. Cobertura aprofundada de IA, segurança, ciência e tendências que moldam o futuro.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Cultura Tech</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.wired.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias segur en">
+    <div class="card-header"><div class="card-title">Ars Technica</div><div class="card-icon">🔬</div></div>
+    <p class="card-desc">Dedicada à tecnologia de ponta para "geeks alfa". Fundada por Ken Fisher em 1998, é referência em análise técnica profunda para profissionais de TI.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-segur">Técnico</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://arstechnica.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">The Next Web</div><div class="card-icon">🌍</div></div>
+    <p class="card-desc">Informações sobre tecnologia, IoT, desenvolvimento, programação, infraestrutura, segurança e nuvem. Também cobre a conferência anual TNW.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Tech Global</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://thenextweb.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="apple en noticias">
+    <div class="card-header"><div class="card-title">Macworld</div><div class="card-icon">🌐</div></div>
+    <p class="card-desc">Dedicado a produtos e softwares Apple. Combina reviews de produtos, dicas valiosas e análises das últimas novidades do ecossistema Apple.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-apple">Apple</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.macworld.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">TechSpot</div><div class="card-icon">🖱️</div></div>
+    <p class="card-desc">Publicação líder em informática com mais de 20 anos e 6 milhões de leitores mensais. Voltada a usuários avançados, entusiastas e gamers.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Hardware</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.techspot.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">GeekWire</div><div class="card-icon">🔭</div></div>
+    <p class="card-desc">Notícias de última hora, análises de especialistas e informações exclusivas sobre o setor de tecnologia. Leitores fiéis em todo o mundo.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Startups</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.geekwire.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">TechRepublic</div><div class="card-icon">🏛️</div></div>
+    <p class="card-desc">Ajuda responsáveis por decisões de TI a identificar tecnologias e estratégias para capacitar funcionários e otimizar processos de negócios.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Gestão TI</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.techrepublic.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">Computerworld</div><div class="card-icon">🌐</div></div>
+    <p class="card-desc">Capacita usuários e gestores empresariais com análises sobre as melhores aplicações web, mobile e desktop para o ambiente corporativo.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Enterprise</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.computerworld.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">How-To Geek</div><div class="card-icon">🔧</div></div>
+    <p class="card-desc">Revista online com mais de 10.000 artigos aprofundados sobre tecnologia, lidos mais de 1 bilhão de vezes. Tutoriais práticos e reviews para todos os níveis.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Tutoriais</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.howtogeek.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend carreira en">
+    <div class="card-header"><div class="card-title">HackerNoon</div><div class="card-icon">🌙</div></div>
+    <p class="card-desc">Mais de 40 mil colaboradores e 4 milhões de leitores mensais. Tecnólogos lêem, escrevem, aprendem e publicam conteúdo técnico aprofundado.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Comunidade</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://hackernoon.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias segur en">
+    <div class="card-header"><div class="card-title">Techdirt</div><div class="card-icon">⚖️</div></div>
+    <p class="card-desc">Blog sobre desafios legais da tecnologia e questões de políticas econômicas e empresariais no contexto da revolução digital.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-segur">Direito Digital</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.techdirt.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7vtenancy"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">SlashGear</div><div class="card-icon">⚙️</div></div>
+    <p class="card-desc">Cobre equipamentos de ponta às últimas tendências de estilo de vida digital. Reviews e análises de dispositivos com estilo diferenciado e informativo.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Gadgets</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.slashgear.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">Stratechery</div><div class="card-icon">♟️</div></div>
+    <p class="card-desc">Análises de estratégia e negócios da tecnologia e mídia, mais o impacto da tech na sociedade. Artigos semanais gratuitos de Ben Thompson.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Estratégia</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://stratechery.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias cloud en">
+    <div class="card-header"><div class="card-title">Gigaom</div><div class="card-icon">⚡</div></div>
+    <p class="card-desc">Mais de 6,5 milhões de visitantes únicos mensais. Cobre as tendências e ferramentas da economia do século 21: Cloud, Data, Mobile e IoT.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-cloud">Cloud/IoT</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://gigaom.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">The New Stack</div><div class="card-icon">🏗️</div></div>
+    <p class="card-desc">Fundado por Alex Williams, difunde informações sobre novas stacks, infraestrutura e assuntos correlatos com notícias, vídeos e entrevistas.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Infra</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://thenewstack.io/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── SEÇÃO CARREIRA / DEV ── -->
+<div class="section-label">Carreira, Dev e Recursos</div>
+<div class="grid">
+
+  <div class="card" data-tags="carreira en">
+    <div class="card-header"><div class="card-title">Simple Programmer</div><div class="card-icon">🧑‍🚀</div></div>
+    <p class="card-desc">Blog de John Sonmez para programadores que buscam evoluir na carreira, com conteúdo sobre desenvolvimento pessoal e profissional de devs.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Carreira</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://simpleprogrammer.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="carreira en">
+    <div class="card-header"><div class="card-title">Scott Berkun</div><div class="card-icon">📚</div></div>
+    <p class="card-desc">Autor de seis livros sobre criatividade, liderança e filosofia. Blog com conteúdo de desenvolvimento pessoal e profissional além de tecnologia.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Liderança</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://scottberkun.com/blog/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">CIO</div><div class="card-icon">👔</div></div>
+    <p class="card-desc">Portal para gestores e líderes de TI. Aborda estratégia de negócio, inovação, recrutamento, tendências e liderança tecnológica corporativa.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Gestão</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.cio.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">Andrew McAfee</div><div class="card-icon">🎓</div></div>
+    <p class="card-desc">Blog do pesquisador do MIT que conecta tecnologia e negócios. Visão crítica e análises de tendências e impacto da TI nas organizações.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Pesquisa</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://andrewmcafee.org/blog/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias carreira en">
+    <div class="card-header"><div class="card-title">IT Business Edge</div><div class="card-icon">📊</div></div>
+    <p class="card-desc">Essencial para acompanhar novidades e mudanças constantes na indústria de TI sob perspectiva de negócios e estratégia.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Negócios</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://www.itbusinessedge.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="frontend en">
+    <div class="card-header"><div class="card-title">CSS-Tricks</div><div class="card-icon">🎨</div></div>
+    <p class="card-desc">Blog especializado em CSS, HTML e JavaScript. Referência absoluta para devs front-end que querem dominar as interfaces modernas da web.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-frontend">CSS</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://css-tricks.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="carreira frontend en">
+    <div class="card-header"><div class="card-title">freeCodeCamp</div><div class="card-icon">🔥</div></div>
+    <p class="card-desc">Plataforma gratuita com artigos, tutoriais e cursos para quem quer entrar ou crescer na carreira de desenvolvimento de software.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-carreira">Aprendizado</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://www.freecodecamp.org/news/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="noticias en">
+    <div class="card-header"><div class="card-title">Hacker News</div><div class="card-icon">🔶</div></div>
+    <p class="card-desc">Agregador de links da Y Combinator com curadoria da comunidade tech global. Referência para quem quer ficar por dentro do que realmente importa.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-noticias">Comunidade</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="https://news.ycombinator.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="cloud en noticias">
+    <div class="card-header"><div class="card-title">CloudTweaks</div><div class="card-icon">☁️</div></div>
+    <p class="card-desc">Blog sobre cloud computing com artigos de executivos do setor, diagramas, whitepapers e análises de tendências em nuvem.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-cloud">Cloud</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://cloudtweaks.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+  <div class="card" data-tags="cloud en carreira">
+    <div class="card-header"><div class="card-title">Cloud Pundit</div><div class="card-icon">🌩️</div></div>
+    <p class="card-desc">Blog de Lydia Leong (analista Gartner) com análises complexas de cloud computing, infraestrutura de TI e estratégias de negócio em nuvem.</p>
+    <div class="card-footer">
+      <div class="tags"><span class="tag tag-cloud">Cloud</span><span class="tag tag-en">EN</span></div>
+      <a class="card-link" href="http://cloudpundit.com/" target="_blank" rel="noopener">Visitar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <em>— Blogs de TI</em>
+  <span>Curadoria · <span id="year"></span></span>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  var activeFilter = 'todos';
+
+  function setFilter(tag, btn) {
+    activeFilter = tag;
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    filterCards();
+  }
+
+  function filterCards() {
+    var q = document.getElementById('search').value.toLowerCase().trim();
+    var cards = document.querySelectorAll('.card');
+    var visible = 0;
+    cards.forEach(function(card) {
+      var tags = card.dataset.tags || '';
+      var text = card.innerText.toLowerCase();
+      var matchFilter = (activeFilter === 'todos') || (tags.indexOf(activeFilter) !== -1);
+      var matchSearch = !q || text.indexOf(q) !== -1;
+      if (matchFilter && matchSearch) {
+        card.classList.remove('hidden');
+        visible++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    document.getElementById('count').textContent = visible + ' blog' + (visible !== 1 ? 's' : '') + ' encontrado' + (visible !== 1 ? 's' : '');
+  }
+
+  filterCards();
+</script>
+</body>
+</html>
